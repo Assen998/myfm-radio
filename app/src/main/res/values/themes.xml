@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mi6Radio" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorBackground">#101418</item>
+        <item name="android:statusBarColor">#101418</item>
+        <item name="android:navigationBarColor">#0D1116</item>
+        <item name="android:windowBackground">#101418</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

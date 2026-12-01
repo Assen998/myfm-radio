@@ -1,0 +1,98 @@
+[
+ {
+  "name": "蜻蜓 民谣时代",
+  "url": "https://lhttp.qtfm.cn/live/1965/64k.mp3",
+  "tag": "音乐",
+  "codec": "MP3"
+ },
+ {
+  "name": "蜻蜓 音乐在线",
+  "url": "https://lhttp.qingting.fm/live/1185/64k.mp3",
+  "tag": "音乐",
+  "codec": "MP3"
+ },
+ {
+  "name": "891线上音乐台 高清",
+  "url": "https://live.fm891.net/192k.aac",
+  "tag": "音乐",
+  "codec": "AAC+",
+  "click": 0
+ },
+ {
+  "name": "Bridge Radio - 华语 HITS",
+  "url": "https://das-edge11-live365-dal03.cdnstream.com/a57743_2",
+  "tag": "音乐",
+  "codec": "AAC+",
+  "click": 0
+ },
+ {
+  "name": "Bridge Radio - 华语 HITS （2）",
+  "url": "https://das-edge14-live365-dal02.cdnstream.com/a57743_2",
+  "tag": "音乐",
+  "codec": "AAC+",
+  "click": 0
+ },
+ {
+  "name": "BIGCOWFM大牛网络电台 | 马来西亚中文网络电台",
+  "url": "https://a.tunzilla.com/http://onairnow.ddns.net:8000/chinese.mp3",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "Big B Radio - Cpop",
+  "url": "https://antares.dribbcast.com/proxy/cpop?mp=/s",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "Big B Radio亚洲音乐台",
+  "url": "https://antares.dribbcast.com/proxy/apop?mp=/s",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "IA Music & News - Chinese",
+  "url": "https://ianewszh.ice.infomaniak.ch/ianewszh-128.mp3",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "REPLAY NEWS - 中文 每5分钟播报一次新闻的电台",
+  "url": "https://replaynewszh.ice.infomaniak.ch/replaynewszh-128.mp3",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "WKDM 纽约华语广播国语台",
+  "url": "https://video1.getstreamhosting.com:8292/stream?.mp3",
+  "tag": "音乐",
+  "codec": "MP3",
+  "click": 0
+ },
+ {
+  "name": "云听 音乐1004",
+  "url": "https://rscdn.ajmide.com/r_1004/nglive_1004.m3u8",
+  "tag": "音乐",
+  "codec": "HLS",
+  "click": 0
+ },
+ {
+  "name": "云听 音乐1009",
+  "url": "https://rscdn.ajmide.com/r_1009/nglive_1009.m3u8",
+  "tag": "音乐",
+  "codec": "HLS",
+  "click": 0
+ },
+ {
+  "name": "云南音乐广播",
+  "url": "https://gbw.ynradio.cn/radio/yygb.stream/playlist.m3u8",
+  "tag": "音乐",
+  "codec": "HLS",
+  "click": 0
+ }
+]
