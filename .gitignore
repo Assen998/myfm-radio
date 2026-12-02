@@ -1,5 +1,6 @@
 # 构建产物（build-apk.sh 会重新生成）
 build/
+MyFM.apk
 *.apk.idsig
 *-aligned.apk
 
