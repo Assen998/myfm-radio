@@ -27,8 +27,6 @@
 - 系统要求：Android 7.0 及以上（minSdk 24）
 - 支持 `AAC / HE-AAC / AAC+ / HLS(m3u8) / FLAC / Vorbis / Opus`，用 ExoPlayer 解码
 
-> 如果装过更早的 `com.mi6.radio`（Mi6 收音机），包名不同会共存，需要手动卸载旧的。
-
 ## 构建
 
 **不需要 Gradle，不需要 Maven**，全手动调用 SDK 工具链：`aapt2 → javac → d8 → zipalign → apksigner`。
