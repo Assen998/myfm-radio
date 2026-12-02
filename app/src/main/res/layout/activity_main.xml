@@ -29,6 +29,23 @@
             android:textStyle="bold" />
 
         <Button
+            android:id="@+id/updatebtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="⬆ 更新"
+            android:textSize="13sp"
+            android:backgroundTint="#2D4A2D"
+            android:textColor="#C8F0C8"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:layout_marginRight="6dp" />
+
+        <Button
             android:id="@+id/timerbtn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -169,7 +186,7 @@
                 android:id="@+id/versiontext"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="我的调频 v1.0.0"
+                android:text="我的调频 v1.1.0"
                 android:textColor="#4A5560"
                 android:textSize="12sp"
                 android:gravity="center"

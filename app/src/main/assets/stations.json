@@ -12,6 +12,12 @@
   "codec": "MP3"
  },
  {
+  "name": "80后音悦台·河南网络电台",
+  "url": "https://play-radio-stream3.hndt.com/now/SFZeH2cb/chunklist.m3u8",
+  "tag": "音乐",
+  "codec": "HLS"
+ },
+ {
   "name": "891线上音乐台 高清",
   "url": "https://live.fm891.net/192k.aac",
   "tag": "音乐",

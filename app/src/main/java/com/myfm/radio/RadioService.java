@@ -8,7 +8,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
+import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.bluetooth.BluetoothA2dp;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -39,7 +45,43 @@ public class RadioService extends Service {
     private AudioFocusRequest focusRequest;
     private boolean hasFocus;
     private static String curName = "";
+    /** 本次播放开始时是否以蓝牙(A2DP)为输出——只有它为 true 时，蓝牙断开才停播。 */
+    private volatile boolean playingViaBt = false;
+    private final BtReceiver btReceiver = new BtReceiver(this);
 
+    /** 蓝牙 A2DP 断连监听（命名静态类：d8 8.2.2 处理带 this$0 的内部类会崩）。 */
+    private static final class BtReceiver extends BroadcastReceiver {
+        private final RadioService svc;
+        BtReceiver(RadioService svc) { this.svc = svc; }
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null || !BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(intent.getAction())) return;
+            int state = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
+            if (state != BluetoothProfile.STATE_DISCONNECTED) return;
+
+            // 只有「本次播放本来是走蓝牙的」才停播；
+            // 用扬声器播放时蓝牙开/关都不该打断（否则开关蓝牙会误停）。
+            if (!svc.playingViaBt) return;
+            if (!svc.hasA2dpOutput() && svc.player != null && svc.player.isPlaying()) {
+                if (callback != null) callback.onError("蓝牙已断开，停止播放");
+                svc.stop();
+            }
+        }
+    }
+
+    /** 当前是否还有可用的 A2DP（蓝牙）输出设备。 */
+    private boolean hasA2dpOutput() {
+        try {
+            for (AudioDeviceInfo d
+                    : audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) { }
+        return false;
+    };
     /** 定时关闭：到点自动停止播放。放在 Service 里保证切后台/息屏继续计时。 */
     private static final Handler TIMER = new Handler(Looper.getMainLooper());
     private static long timerEndAt = 0L;          // 绝对截止时间戳（0=未设置）
@@ -67,6 +109,12 @@ public class RadioService extends Service {
                 .build();
         // 用命名静态内部类：d8 8.2.2 处理"实例方法内的匿名类(带 this$0 外部引用)"会崩
         player.addListener(new PlaybackListener());
+        // 注册蓝牙 A2DP 状态监听（Android 7+ 用广播，无需 BLUETOOTH 权限）
+        IntentFilter filter = new IntentFilter(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
+        filter.setPriority(999);
+        try {
+            registerReceiver(btReceiver, filter);
+        } catch (Exception ignored) { }
         focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -180,6 +228,7 @@ public class RadioService extends Service {
         if (url == null || url.isEmpty()) return;
         stop();
         curName = name == null ? "电台" : name;
+        playingViaBt = hasA2dpOutput();   // 记下这次是蓝牙还是扬声器
         requestFocus();
         MediaItem item = MediaItem.fromUri(url);
         player.setMediaItem(item);
@@ -190,6 +239,7 @@ public class RadioService extends Service {
 
     private void stop() {
         cancelTimer();
+        playingViaBt = false;
         if (player != null) {
             player.stop();
             player.clearMediaItems();
@@ -235,6 +285,7 @@ public class RadioService extends Service {
     @Override
     public void onDestroy() {
         cancelTimer();
+        try { unregisterReceiver(btReceiver); } catch (Exception ignored) { }
         if (player != null) player.release();
         abandonFocus();
         super.onDestroy();

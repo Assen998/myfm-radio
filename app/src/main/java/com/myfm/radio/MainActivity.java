@@ -2,7 +2,9 @@ package com.myfm.radio;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,7 +29,7 @@ import java.util.concurrent.Executors;
  * 主界面：四个 Tab（音乐台 / 历史 / 收藏 / 搜索）。
  * 搜索 Tab 的输入框固定底部，列表区占剩余空间——避开系统导航栏与软键盘。
  */
-public class MainActivity extends Activity implements RadioService.Callback {
+public class MainActivity extends Activity implements RadioService.Callback, Updater.Listener {
 
     private final ExecutorService pool = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -42,6 +44,7 @@ public class MainActivity extends Activity implements RadioService.Callback {
     private RadioData.Station playing;
     private long timerRemain = 0L;          // 定时关闭剩余毫秒
     private String playingName = "";         // 当前播放的台名（倒计时时显示）
+    private String pendingTag = "", pendingNotes = "", pendingUrl = "";  // 待更新的版本信息
     private final TimerTick tick = new TimerTick(this);
 
     /**
@@ -103,6 +106,7 @@ public class MainActivity extends Activity implements RadioService.Callback {
         });
 
         findViewById(R.id.timerbtn).setOnClickListener(v -> showTimerDialog());
+        findViewById(R.id.updatebtn).setOnClickListener(v -> showUpdateDialog());
         findViewById(R.id.stopbtn).setOnClickListener(v -> {
             RadioService.stopService(this);
             playing = null;
@@ -124,6 +128,10 @@ public class MainActivity extends Activity implements RadioService.Callback {
         renderMusic();
         loadHot();
         showVersion();
+
+        // 启动 3 秒后静默检查一次：**只有发现有新版本才显示「⬆ 更新」按钮**，
+        // 无新版或检查失败都保持隐藏（避免误报）。
+        main.postDelayed(() -> Updater.check(this, true, this), 3000);
     }
 
     private void switchTab(int t) {
@@ -383,6 +391,64 @@ public class MainActivity extends Activity implements RadioService.Callback {
                     }
                 })
                 .setNegativeButton("取消", null)
+                .show();
+    }
+
+    // ---------- Updater.Listener ----------
+    @Override
+    public void onUpdateAvailable(String tag, String notes, String apkUrl) {
+        pendingTag = tag; pendingNotes = notes; pendingUrl = apkUrl;
+        main.post(() -> {
+            View b = findViewById(R.id.updatebtn);
+            if (b != null) b.setVisibility(View.VISIBLE);
+        });
+    }
+
+    @Override
+    public void onUpToDate(String currentVersion) {
+        // 已最新：确保按钮隐藏
+        main.post(() -> {
+            View b = findViewById(R.id.updatebtn);
+            if (b != null) b.setVisibility(View.GONE);
+        });
+    }
+
+    @Override
+    public void onFailed(String error) {
+        // 检查失败：保持隐藏，不给用户看误报
+        main.post(() -> {
+            View b = findViewById(R.id.updatebtn);
+            if (b != null) b.setVisibility(View.GONE);
+        });
+    }
+
+    /** 点击「⬆ 更新」：展示新版本信息并确认下载。 */
+    private void showUpdateDialog() {
+        if (pendingUrl == null || pendingUrl.isEmpty()) {
+            // 没有 APK 附件 → 去 Release 页
+            new AlertDialog.Builder(this)
+                    .setTitle("新版本 " + pendingTag)
+                    .setMessage(pendingNotes == null || pendingNotes.isEmpty()
+                            ? "该版本没有 APK 附件，将打开下载页。"
+                            : pendingNotes)
+                    .setPositiveButton("打开下载页", (d, w) -> startActivity(
+                            new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/Assen998/myfm-radio/releases"))))
+                    .setNegativeButton("稍后", null)
+                    .show();
+            return;
+        }
+        String msg = "新版本 " + pendingTag + "（当前 v" + Updater.currentVersion(this) + "）";
+        if (pendingNotes != null && !pendingNotes.trim().isEmpty()) {
+            String n = pendingNotes.trim();
+            if (n.length() > 400) n = n.substring(0, 400) + "…";
+            msg += "\n\n" + n;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("发现新版本 " + pendingTag)
+                .setMessage(msg)
+                .setPositiveButton("立即更新", (d, w) -> Updater.download(this, pendingUrl, pendingTag))
+                .setNegativeButton("稍后", null)
                 .show();
     }
 
