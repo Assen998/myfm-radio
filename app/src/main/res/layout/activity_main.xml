@@ -186,7 +186,7 @@
                 android:id="@+id/versiontext"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="我的调频 v1.1.0"
+                android:text="我的调频 v1.1.1"
                 android:textColor="#4A5560"
                 android:textSize="12sp"
                 android:gravity="center"
